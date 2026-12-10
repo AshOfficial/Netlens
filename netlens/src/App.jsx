@@ -10,7 +10,7 @@ const App = () => {
   const [auditReport, setauditReport] = useState(null);
   const [copied, setCopied] = useState(false);
 
-const handleSendRequest = async ({ method, url, token, body }) => {
+  const handleSendRequest = async ({ method, url, token, body }) => {
     setIsLoading(true);
     setResponse(null);
     setauditReport(null);
@@ -121,13 +121,19 @@ const handleSendRequest = async ({ method, url, token, body }) => {
     setCopied(false);
   };
 
+  // UPDATED: Plain-text remediation included in copied report
   const handleCopyReport = () => {
     if (!auditReport) return;
 
     const issuesList =
       auditReport.issues.length > 0
         ? auditReport.issues
-            .map((item) => `- [${item.severity.toUpperCase()}] ${item.title}: ${item.description}`)
+            .map(
+              (item) =>
+                `- [${item.severity.toUpperCase()}] ${item.title}: ${item.description}${
+                  item.remediation ? `\n  Fix: ${item.remediation}` : ''
+                }`
+            )
             .join('\n')
         : 'All passive header checks passed!';
 
@@ -191,6 +197,13 @@ const handleSendRequest = async ({ method, url, token, body }) => {
                     </span>
                     <p className="text-slate-100 font-semibold">{item.title}</p>
                     <p className="mt-1 text-xs text-slate-400">{item.description}</p>
+
+                    {/* UPDATED: Remediation code snippet */}
+                    {item.remediation && (
+                      <code className="mt-2 block rounded bg-slate-900 border border-slate-800/80 px-2.5 py-1.5 text-xs text-emerald-300 font-mono break-all">
+                        Fix: {item.remediation}
+                      </code>
+                    )}
                   </div>
                 );
               })}
